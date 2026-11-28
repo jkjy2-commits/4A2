@@ -27,8 +27,8 @@
 !     Get the block size and store locally for convenience
       ni = size(prop,1); nj = size(prop,2)
 !     IMPROVE
-      sf4 = 0
-      sf2 = 0.3
+      sf4 = 0.0
+      sf2 = 0.5
 
 !     Calculate the average values at the nodes in the interior region of the
 !     mesh, use the four neighbouring nodes in the plus and minus i and 
