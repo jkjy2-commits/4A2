@@ -52,11 +52,14 @@ def main():
     g['cp'] = (g['p'] - p_ref) / (pstag_ref - p_ref)
     g['cploss'] = (g['pstag'] - pstag_ref) / (pstag_ref - p_ref)
     g['tratio'] = g['tstag']/tstag_ref
+    print('tstag_ref =', tstag_ref)
+    print('tratio min/max/mean =', g['tratio'].min(), g['tratio'].max(), g['tratio'].mean())
+    print('inlet tratio mean =', g['tratio'][0,:].mean())
     g['s'] = g['s']/av['rgas']
 
     # Specify the parameters to plot
-    fieldnames = ['cp', 'mach','cploss','s']; 
-    colnames = ['Static pressure coefficient','Mach number','Stagnation Pressure Loss Coefficient','Δs/R']
+    fieldnames = ['cp', 'mach','cploss','s',"tratio"]; 
+    colnames = ['Static pressure coefficient','Mach number','Stagnation Pressure Loss Coefficient','Δs/R','tratio']
 
     # Plot the calculated non-dimensional parameters to show the flow solution
     for n,name in enumerate(fieldnames):
@@ -92,12 +95,12 @@ def main():
 
         # Values along the chosen line of constant j
         vals = g[name][:, j_cut]
-
         # Cell index starting from 1, as in the figure
         cell_index = np.arange(1, len(vals) + 1)
 
         # Open a new figure window
         fig = plt.figure(figsize=[9.6,7.2]); ax = plt.axes()
+        ax.set_ylim(0.99, 1.01)
 
         # Line with small circular markers
         ax.plot(cell_index, vals, marker='o', markersize=3, linewidth=1)
