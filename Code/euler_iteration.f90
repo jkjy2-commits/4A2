@@ -1,5 +1,5 @@
 
-      subroutine euler_iteration(av,g)
+      subroutine euler_iteration(av,g,bcs)
 
 !     This subroutine calculates the fluxes into each cell and then sums them to
 !     update the primary flow properties
@@ -11,6 +11,7 @@
       implicit none
       type(t_appvars), intent(in) :: av
       type(t_grid), intent(inout) :: g
+      type(t_bconds), intent(in):: bcs
       real, dimension(g%ni,g%nj-1) :: mass_i, flux_i
       real, dimension(g%ni-1,g%nj) :: mass_j, flux_j
       integer :: i, j, ni, nj
@@ -49,6 +50,7 @@
 !     Update the internal energy with enthalpy fluxes
 !     INSERT
 !      call sum_fluxes(av,flux_i,flux_j,g%area,g%roe,g%droe)
+      
 
 !     Setup the x-momentum equation including momentum flux and pressure forces
 !     INSERT

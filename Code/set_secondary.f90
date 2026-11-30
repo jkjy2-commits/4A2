@@ -26,7 +26,6 @@
 !     INSERT
       g%vx = g%rovx / g%ro
       g%vy = g%rovy / g%ro
-      g%hstag = av%cp * bcs%tstag
       t = (g%hstag - 0.5 * (g%vx**2 + g%vy**2)) / av%cp
 
       g%p = g%ro * av%rgas * t

@@ -90,6 +90,8 @@
 !     program, you should aim to program anything inside this loop to operate as
 !     efficiently as you can.
       do nstep = 1, av%nsteps
+          
+          g%hstag = av%cp * bcs%tstag
 
 !         Update record of nstep to use in subroutines
           av%nstep = nstep
@@ -119,6 +121,9 @@
               write(6,*) 'Calculation converged in', nstep,'iterations'
               exit
           end if
+          
+          g%roe = g%ro * (av%cv * ((g%hstag - 0.5 * (g%vx**2 + g%vy**2)) &
+                  / av%cp) + (g%vx**2 + g%vy**2) * 0.5)
 
       end do
 
