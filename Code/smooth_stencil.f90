@@ -21,14 +21,11 @@
       real, dimension(size(prop,1),size(prop,2)) :: prop_avg_2, prop_avg_4
       real, intent(in) :: prop_ref
       real, dimension(size(prop,1),size(prop,2)) :: avg_4_i, avg_4_j, sfac_loc
+      real, dimension(size(prop,1),size(prop,2)) :: sf2, sf4
       integer :: ni, nj
-      real:: sf4, sf2
 
 !     Get the block size and store locally for convenience
       ni = size(prop,1); nj = size(prop,2)
-!     IMPROVE
-      sf4 = 0.0
-      sf2 = 0.5
 
 !     Calculate the average values at the nodes in the interior region of the
 !     mesh, use the four neighbouring nodes in the plus and minus i and 
@@ -57,7 +54,7 @@
       prop_avg_2([1,ni],[1,nj]) = prop([1,ni],[1,nj])
 
 !     fourth order smoothing
-      prop_avg_4 = prop_avg_2
+      prop_avg_4 = prop
 
 
 
@@ -78,8 +75,11 @@
 !     of the surrounding values. 
 !     INSERT
 !     IMPROVE
-
-      prop = (1.0 - sf2 - sf4) * prop + sf2 * prop_avg_2 + sf4 * prop_avg_4
+      !sf4 = 0
+      sf2 = av%sfac
+      !prop = (1.0 - sf2 - sf4) * prop + sf2 * prop_avg_2 + sf4 * prop_avg_4
+      prop = (1.0 - sf2) * prop + sf2 * prop_avg_2
+      
 
       end subroutine smooth_array
 
