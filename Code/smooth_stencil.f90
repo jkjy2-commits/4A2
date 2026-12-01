@@ -66,7 +66,7 @@
       avg_4_i(3:ni-2,3:nj-2) = (2.0/3.0) * (prop(2:ni-3,3:nj-2) + prop(4:ni-1,3:nj-2)) &
                             - (1.0/6.0) * (prop(1:ni-4,3:nj-2) + prop(5:ni,3:nj-2))
 
-!     Cubic through j-2, j-1, j+1, j+2, evaluated at j
+!     evaluated at j
       avg_4_j(3:ni-2,3:nj-2) = (2.0/3.0) * (prop(3:ni-2,2:nj-3) + prop(3:ni-2,4:nj-1)) &
                             - (1.0/6.0) * (prop(3:ni-2,1:nj-4) + prop(3:ni-2,5:nj))
 
