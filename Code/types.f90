@@ -26,6 +26,11 @@
 !         Number of blocks and matching patches for multi-block extension
           integer :: nn, nm
 
+!         Extension A: unsteady run controls
+          real :: t_end, time, dt_total
+          integer :: n_snap
+          real :: ic(6)      ! ro,u,p for x<0, then ro,u,p for x>=0
+
       end type t_appvars
 
 !     Boundary condition type contains inlet and outlet data
@@ -89,6 +94,8 @@
 
 !         Logical array to store wall locations for the nodes
           logical, dimension(:,:), allocatable :: wall
+
+          real, dimension(:,:), allocatable :: roe_start
 
       end type t_grid
 

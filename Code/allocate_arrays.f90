@@ -35,12 +35,16 @@
 !     Primary flow variables in the mesh
       allocate(g%ro(ni,nj),g%rovx(ni,nj),g%rovy(ni,nj),g%roe(ni,nj))
 
+      allocate(g%roe_start(av%ni,av%nj))
+
 !     Cell centred primary increments
       allocate(g%dro(ni-1,nj-1),g%drovx(ni-1,nj-1), &
           g%drovy(ni-1,nj-1),g%droe(ni-1,nj-1))
 
 !     Secondary variables stored at the nodes for convenience
       allocate(g%p(ni,nj),g%hstag(ni,nj),g%vx(ni,nj),g%vy(ni,nj))
+
+      
 
 
       end subroutine allocate_arrays
