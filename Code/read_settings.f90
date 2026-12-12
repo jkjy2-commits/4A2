@@ -60,7 +60,7 @@
 !     Extension A + Crocco
       av%t_end = 0.0; av%n_snap = 0
       av%ic = (/ 2.28, 234.8, 245.8e3, 1.225, 0.0, 100.0e3 /)
-      av%facsec = 0.5
+      av%facsec = 0.0
 
       read(5,*,iostat=ios) av%t_end, av%n_snap
       if (ios /= 0) then
