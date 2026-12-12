@@ -57,16 +57,19 @@
 !     INSERT
       read(5,*) bcs%p_out
 
-!     Extension A: optional unsteady controls (absent => normal steady run)
-      av%t_end = 0.0
-      av%n_snap = 0
+!     Extension A + Crocco
+      av%t_end = 0.0; av%n_snap = 0
       av%ic = (/ 2.28, 234.8, 245.8e3, 1.225, 0.0, 100.0e3 /)
+      av%facsec = 0.0
+
       read(5,*,iostat=ios) av%t_end, av%n_snap
       if (ios /= 0) then
-          av%t_end = 0.0
-          av%n_snap = 0
+          av%t_end = 0.0; av%n_snap = 0
       else
           read(5,*,iostat=ios) av%ic
+          if (ios /= 0) av%ic = (/ 2.28, 234.8, 245.8e3, 1.225, 0.0, 100.0e3 /)
+          read(5,*,iostat=ios) av%facsec
+          if (ios /= 0) av%facsec = 0.0
       end if
 
 !     Print the settings to check they have been read, you can use this syntax
