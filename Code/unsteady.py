@@ -1,15 +1,13 @@
-"""Extension A post-processing: movies, x-t diagrams, shock tracking, probes, conservation."""
 import glob, os
 import numpy as np
 import matplotlib
-matplotlib.use("Agg")                 # render to file; no X-window needed
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 GAM, RGAS = 1.4, 287.5
 trapz = getattr(np, "trapezoid", None) or np.trapz
 
 
-# ----------------------------------------------------------------- theory
 def shock_state(Ms, p1=100e3, ro1=1.225, gam=GAM, rgas=RGAS):
     """Rankine-Hugoniot for a normal shock moving into stationary gas.
     Returns states for the input file plus inlet stagnation conditions."""
@@ -29,7 +27,6 @@ def shock_state(Ms, p1=100e3, ro1=1.225, gam=GAM, rgas=RGAS):
     return out
 
 
-# ----------------------------------------------------------------- I/O
 def read_mesh(case, folder="."):
     with open(os.path.join(folder, f"snapmesh_{case}.bin"), "rb") as f:
         ni, nj = np.fromfile(f, "<i4", 2)
@@ -49,7 +46,6 @@ def read_snap(fn, ni, nj):
     return t, q
 
 
-# ----------------------------------------------------------------- flow quantities
 def secondary(q, gam=GAM, rgas=RGAS):
     ro, roe, rovx, rovy = q
     vx, vy = rovx / ro, rovy / ro
@@ -58,7 +54,7 @@ def secondary(q, gam=GAM, rgas=RGAS):
     T = p / (ro * rgas)
     a = np.sqrt(gam * p / ro)
     return dict(ro=ro, vx=vx, vy=vy, p=p, T=T, a=a, mach=np.sqrt(v2) / a,
-                s=np.log(p / ro**gam))        # entropy function (s - s_ref)/cv up to a constant
+                s=np.log(p / ro**gam))   
 
 def grad(f, x, y):
     """Gradient on a structured curvilinear mesh (chain rule through the index-space Jacobian)."""
@@ -82,12 +78,11 @@ def section_avg(f, x, y, i):
     return trapz(f[i], s) / s[-1]
 
 
-# ----------------------------------------------------------------- movie frames
 def make_frames(case, folder=".", outdir="frames", stride=1, p_ref=100e3,
                 mach_lim=(0, 1.5), p_lim=(0.5, 3.0), k_schl=10):
     x, y = read_mesh(case, folder); ni, nj = x.shape
     files = list_snaps(case, folder)[::stride]
-    gmax = 0.0                                    # fixed schlieren scale for every frame
+    gmax = 0.0                                  
     for fn in files[::max(1, len(files) // 10)]:
         _, q = read_snap(fn, ni, nj); gx, gy = grad(q[0], x, y)
         gmax = max(gmax, np.hypot(gx, gy).max())
@@ -118,7 +113,6 @@ def make_gif(outdir="frames", out="corner.gif", fps=12):
     ims[0].save(out, save_all=True, append_images=ims[1:], duration=int(1000 / fps), loop=0)
 
 
-# ----------------------------------------------------------------- line histories / x-t
 def line_history(case, j, folder=".", var="ro"):
     """Variable along grid line j (0-based) for every snapshot -> x[ni], t[nt], data[nt,ni]."""
     x, y = read_mesh(case, folder); ni, nj = x.shape
@@ -138,7 +132,6 @@ def xt_diagram(case, j, folder=".", var="ro", Us=None, x0=0.0, fname="xt.png", l
     fig.savefig(fname, dpi=200); plt.close(fig)
 
 
-# ----------------------------------------------------------------- shock tracking / metrics
 def crossing(x, f, level):
     """x where f (high upstream, low downstream) last falls through `level`, scanning from outlet."""
     idx = np.where(f > level)[0]
@@ -153,7 +146,7 @@ def shock_metrics(x, ro, ro_pre, ro_post):
     x90 = crossing(x, ro, ro_pre + 0.9 * (ro_post - ro_pre))
     x10 = crossing(x, ro, ro_pre + 0.1 * (ro_post - ro_pre))
     width = x10 - x90
-    k = np.argmin(np.abs(x - (xs - 5 * width)))          # sample plateau 5 widths behind the shock
+    k = np.argmin(np.abs(x - (xs - 5 * width)))         
     return dict(xs=xs, width=width, ro_plateau=ro[k])
 
 def track_shock(case, j, st, folder=".", x0=0.0, fname="shock_track.png"):
@@ -162,7 +155,7 @@ def track_shock(case, j, st, folder=".", x0=0.0, fname="shock_track.png"):
     m = [shock_metrics(x, row, st["ro1"], st["ro2"]) for row in d]
     xs = np.array([a["xs"] for a in m]); w = np.array([a["width"] for a in m])
     x_th = x0 + st["Us"] * t
-    ok = np.isfinite(xs) & (x_th < x[-1] - 0.05 * (x[-1] - x[0]))      # before outlet interference
+    ok = np.isfinite(xs) & (x_th < x[-1] - 0.05 * (x[-1] - x[0]))
     fig, ax = plt.subplots(1, 3, figsize=(14, 4), constrained_layout=True)
     ax[0].plot(t * 1e3, xs, "o-", ms=3, label="computed"); ax[0].plot(t * 1e3, x_th, "r--", label="theory")
     ax[0].set(xlabel="t [ms]", ylabel="shock x [m]"); ax[0].legend()
@@ -175,7 +168,6 @@ def track_shock(case, j, st, folder=".", x0=0.0, fname="shock_track.png"):
     return t, xs, w
 
 
-# ----------------------------------------------------------------- probes and conservation
 def probe_history(case, ij_list, folder=".", var="p"):
     x, y = read_mesh(case, folder); ni, nj = x.shape
     t, out = [], []
@@ -208,8 +200,6 @@ def conservation_history(case, st, folder=".", fname="conservation.png"):
     fig.savefig(fname, dpi=200); plt.close(fig)
     return t, M, E
 
-
-# ----------------------------------------------------------------- example driver
 if __name__ == "__main__":
     case = "corner"
     st = shock_state(1.5)                          # prints values for the input file
@@ -218,3 +208,4 @@ if __name__ == "__main__":
     xt_diagram(case, j=25, Us=st["Us"], var="p", fname="xt_mid_p.png", label="p [Pa]")   # choose j mid-height
     track_shock(case, j=25, st=st)
     conservation_history(case, st)
+    make_gif()
