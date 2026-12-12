@@ -21,11 +21,7 @@
       real, dimension(size(prop,1),size(prop,2)) :: prop_avg_2, prop_avg_4
       real, intent(in) :: prop_ref
       real, dimension(size(prop,1),size(prop,2)) :: avg_4_i, avg_4_j, sfac_loc
-<<<<<<< HEAD
       real, dimension(size(prop,1),size(prop,2)) :: sf4, sf2
-=======
-      real, dimension(size(prop,1),size(prop,2)) :: sf2, sf4
->>>>>>> fab5214a1ff4f50313e858ca444e874054204e97
       integer :: ni, nj
 
 !     Get the block size and store locally for convenience
@@ -79,17 +75,9 @@
 !     of the surrounding values. 
 !     INSERT
 !     IMPROVE
-<<<<<<< HEAD
       sf4 = av%sfac
       sf2 = 0.25 * sf4
       prop = (1.0 - sf2 - sf4) * prop + sf2 * prop_avg_2 + sf4 * prop_avg_4
-=======
-      !sf4 = 0
-      sf2 = av%sfac
-      !prop = (1.0 - sf2 - sf4) * prop + sf2 * prop_avg_2 + sf4 * prop_avg_4
-      prop = (1.0 - sf2) * prop + sf2 * prop_avg_2
-      
->>>>>>> fab5214a1ff4f50313e858ca444e874054204e97
 
       end subroutine smooth_array
 
