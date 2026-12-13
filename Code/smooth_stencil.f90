@@ -21,13 +21,11 @@
       real, dimension(size(prop,1),size(prop,2)) :: prop_avg_2, prop_avg_4
       real, intent(in) :: prop_ref
       real, dimension(size(prop,1),size(prop,2)) :: avg_4_i, avg_4_j, sfac_loc
-      real, dimension(size(prop,1),size(prop,2)) :: sf2, sf4
+      real, dimension(size(prop,1),size(prop,2)) :: sf4, sf2
       integer :: ni, nj
 
 !     Get the block size and store locally for convenience
       ni = size(prop,1); nj = size(prop,2)
-!     IMPROVE
-
 
 !     Calculate the average values at the nodes in the interior region of the
 !     mesh, use the four neighbouring nodes in the plus and minus i and 
@@ -56,13 +54,16 @@
       prop_avg_2([1,ni],[1,nj]) = prop([1,ni],[1,nj])
 
 !     fourth order smoothing
-      prop_avg_4 = prop_avg_2
+      prop_avg_4 = prop
+
+
+
 !     IMPROVE
 !     Cubic through i-2, i-1, i+1, i+2, evaluated at i
       avg_4_i(3:ni-2,3:nj-2) = (2.0/3.0) * (prop(2:ni-3,3:nj-2) + prop(4:ni-1,3:nj-2)) &
                             - (1.0/6.0) * (prop(1:ni-4,3:nj-2) + prop(5:ni,3:nj-2))
 
-!     Cubic through j-2, j-1, j+1, j+2, evaluated at j
+!     evaluated at j
       avg_4_j(3:ni-2,3:nj-2) = (2.0/3.0) * (prop(3:ni-2,2:nj-3) + prop(3:ni-2,4:nj-1)) &
                             - (1.0/6.0) * (prop(3:ni-2,1:nj-4) + prop(3:ni-2,5:nj))
 
@@ -74,9 +75,8 @@
 !     of the surrounding values. 
 !     INSERT
 !     IMPROVE
-      sfac_loc = min(av%sfac * abs(prop - prop_avg_2) / prop_ref, 0.5)
-      sf4 = sfac_loc
-      sf2 = 0.25 * sfac_loc
+      sf4 = av%sfac
+      sf2 = 0.25 * sf4
       prop = (1.0 - sf2 - sf4) * prop + sf2 * prop_avg_2 + sf4 * prop_avg_4
 
       end subroutine smooth_array
@@ -84,5 +84,6 @@
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
       end module smooth_stencil
+
 
 
